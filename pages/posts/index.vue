@@ -26,4 +26,6 @@ const { pending, data: posts } = await useAsyncData(
     watch: [() => useRoute().fullPath]
   }
 );
+
+// console.log('Initial posts data:', posts.value)
 </script>

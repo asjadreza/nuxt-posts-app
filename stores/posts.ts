@@ -1,9 +1,15 @@
 import { defineStore } from 'pinia';
 
 interface Post {
+  reactions?: {
+    likes: number;
+    dislikes: number;
+  };
   id: number;
   title: string;
   body: string;
+  views: number;
+  tags: [],
   userId: number;
 }
 
@@ -69,12 +75,12 @@ export const usePostStore = defineStore('posts', {
         const fifteenMinutes = 15 * 60 * 1000;
 
          // Add debug logs
-        console.log('Cache Debug Info:');
-        console.log('Cached Posts:', cachedPost);
-        console.log('Cache Timestamp:', cacheTimestamp);
-        console.log('Current Time:', now);
-        console.log('Cache Age:', cacheTimestamp ? now - Number(cacheTimestamp) : 'No cache');
-        console.log('Cache Valid For:', fifteenMinutes);
+        // console.log('Cache Debug Info:');
+        // console.log('Cached Posts:', cachedPost);
+        // console.log('Cache Timestamp:', cacheTimestamp);
+        // console.log('Current Time:', now);
+        // console.log('Cache Age:', cacheTimestamp ? now - Number(cacheTimestamp) : 'No cache');
+        // console.log('Cache Valid For:', fifteenMinutes);
         
         // Check if we have valid cached data
         if (cachedPost && cacheTimestamp && (now - Number(cacheTimestamp)) < fifteenMinutes) {
