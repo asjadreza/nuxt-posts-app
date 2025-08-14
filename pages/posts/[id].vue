@@ -26,7 +26,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
-import { usePostStore } from '../stores/posts';
+import { usePostStore } from '../../stores/posts';
+import { useRoute } from 'vue-router';
 
 const route = useRoute();
 const postStore = usePostStore();

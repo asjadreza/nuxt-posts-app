@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import { useRuntimeConfig } from '#app';
 
 interface Post {
   id: number;
@@ -19,8 +18,8 @@ export const usePostStore = defineStore('posts', {
     async fetchPosts() {
       this.loading = true;
       try {
-        const config = useRuntimeConfig();
-        const cachedPosts = localStorage.getItem('posts');
+        const { apiBase } = useRuntimeConfig().public;
+        const cachedPosts = process.client ? localStorage.getItem('posts') : null;
         const cacheTimestamp = localStorage.getItem('postsTimestamp');
         
         const now = Date.now();
@@ -32,13 +31,15 @@ export const usePostStore = defineStore('posts', {
           return;
         }
 
-        const response = await fetch(`${config.public.apiBase}/posts`);
+        const response = await fetch(`${apiBase}/posts`);
         const data = await response.json();
         this.posts = data.posts;
         
-        // Cache the posts
-        localStorage.setItem('posts', JSON.stringify(this.posts));
-        localStorage.setItem('postsTimestamp', String(now));
+        // Cache the posts if in browser
+        if (process.client) {
+          localStorage.setItem('posts', JSON.stringify(this.posts));
+          localStorage.setItem('postsTimestamp', String(now));
+        }
       } catch (error) {
         console.error('Error fetching posts:', error);
       } finally {
@@ -49,8 +50,8 @@ export const usePostStore = defineStore('posts', {
     async fetchPost(id: number) {
       this.loading = true;
       try {
-        const config = useRuntimeConfig();
-        const cachedPost = localStorage.getItem(`post-${id}`);
+        const { apiBase } = useRuntimeConfig().public;
+        const cachedPost = process.client ? localStorage.getItem(`post-${id}`) : null;
         const cacheTimestamp = localStorage.getItem(`post-${id}-timestamp`);
         
         const now = Date.now();
@@ -62,13 +63,15 @@ export const usePostStore = defineStore('posts', {
           return;
         }
 
-        const response = await fetch(`${config.public.apiBase}/posts/${id}`);
+        const response = await fetch(`${apiBase}/posts/${id}`);
         const data = await response.json();
         this.post = data;
         
-        // Cache the post
-        localStorage.setItem(`post-${id}`, JSON.stringify(this.post));
-        localStorage.setItem(`post-${id}-timestamp`, String(now));
+        // Cache the post if in browser
+        if (process.client) {
+          localStorage.setItem(`post-${id}`, JSON.stringify(this.post));
+          localStorage.setItem(`post-${id}-timestamp`, String(now));
+        }
       } catch (error) {
         console.error('Error fetching post:', error);
       } finally {
