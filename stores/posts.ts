@@ -16,11 +16,22 @@ export const usePostStore = defineStore('posts', {
 
   actions: {
     async fetchPosts() {
+      // If we already have posts and we're on the client side, try to use cache
+      if (process.client && this.posts.length > 0) {
+        const cacheTimestamp = localStorage.getItem('postsTimestamp');
+        const now = Date.now();
+        const fifteenMinutes = 15 * 60 * 1000;
+        
+        if (cacheTimestamp && (now - Number(cacheTimestamp)) < fifteenMinutes) {
+          return;
+        }
+      }
+
       this.loading = true;
       try {
         const { apiBase } = useRuntimeConfig().public;
         const cachedPosts = process.client ? localStorage.getItem('posts') : null;
-        const cacheTimestamp = localStorage.getItem('postsTimestamp');
+        const cacheTimestamp = process.client ? localStorage.getItem('postsTimestamp') : null;
         
         const now = Date.now();
         const fifteenMinutes = 15 * 60 * 1000;
@@ -56,6 +67,14 @@ export const usePostStore = defineStore('posts', {
         
         const now = Date.now();
         const fifteenMinutes = 15 * 60 * 1000;
+
+         // Add debug logs
+        console.log('Cache Debug Info:');
+        console.log('Cached Posts:', cachedPost);
+        console.log('Cache Timestamp:', cacheTimestamp);
+        console.log('Current Time:', now);
+        console.log('Cache Age:', cacheTimestamp ? now - Number(cacheTimestamp) : 'No cache');
+        console.log('Cache Valid For:', fifteenMinutes);
         
         // Check if we have valid cached data
         if (cachedPost && cacheTimestamp && (now - Number(cacheTimestamp)) < fifteenMinutes) {
