@@ -1,0 +1,79 @@
+import { defineStore } from 'pinia';
+import { useRuntimeConfig } from '#app';
+
+interface Post {
+  id: number;
+  title: string;
+  body: string;
+  userId: number;
+}
+
+export const usePostStore = defineStore('posts', {
+  state: () => ({
+    posts: [] as Post[],
+    post: null as Post | null,
+    loading: false,
+  }),
+
+  actions: {
+    async fetchPosts() {
+      this.loading = true;
+      try {
+        const config = useRuntimeConfig();
+        const cachedPosts = localStorage.getItem('posts');
+        const cacheTimestamp = localStorage.getItem('postsTimestamp');
+        
+        const now = Date.now();
+        const fifteenMinutes = 15 * 60 * 1000;
+        
+        // Check if we have valid cached data
+        if (cachedPosts && cacheTimestamp && (now - Number(cacheTimestamp)) < fifteenMinutes) {
+          this.posts = JSON.parse(cachedPosts);
+          return;
+        }
+
+        const response = await fetch(`${config.public.apiBase}/posts`);
+        const data = await response.json();
+        this.posts = data.posts;
+        
+        // Cache the posts
+        localStorage.setItem('posts', JSON.stringify(this.posts));
+        localStorage.setItem('postsTimestamp', String(now));
+      } catch (error) {
+        console.error('Error fetching posts:', error);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async fetchPost(id: number) {
+      this.loading = true;
+      try {
+        const config = useRuntimeConfig();
+        const cachedPost = localStorage.getItem(`post-${id}`);
+        const cacheTimestamp = localStorage.getItem(`post-${id}-timestamp`);
+        
+        const now = Date.now();
+        const fifteenMinutes = 15 * 60 * 1000;
+        
+        // Check if we have valid cached data
+        if (cachedPost && cacheTimestamp && (now - Number(cacheTimestamp)) < fifteenMinutes) {
+          this.post = JSON.parse(cachedPost);
+          return;
+        }
+
+        const response = await fetch(`${config.public.apiBase}/posts/${id}`);
+        const data = await response.json();
+        this.post = data;
+        
+        // Cache the post
+        localStorage.setItem(`post-${id}`, JSON.stringify(this.post));
+        localStorage.setItem(`post-${id}-timestamp`, String(now));
+      } catch (error) {
+        console.error('Error fetching post:', error);
+      } finally {
+        this.loading = false;
+      }
+    }
+  }
+});
